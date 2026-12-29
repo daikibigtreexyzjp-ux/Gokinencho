@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>友人御祈念帳</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans JP & Noto Serif JP) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        serif: ['"Noto Serif JP"', 'serif'],
+                    },
+                    colors: {
+                        washi: '#F8F7F4',
+                        washiDark: '#EFEDE8',
+                        ink: '#2C333A',
+                        inkLight: '#6B7280',
+                        sokaBlue: {
+                            DEFAULT: '#2B5B84',
+                            light: '#EBF2F7',
+                            dark: '#1E4261',
+                        },
+                        sokaGold: {
+                            DEFAULT: '#C59B27',
+                            light: '#FAF4E1',
+                            dark: '#9C7A1B',
+                        },
+                        sokaRed: {
+                            DEFAULT: '#9E3B4B',
+                            light: '#F8ECEE',
+                            dark: '#7A2C39',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F8F7F4;
+            color: #2C333A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1CCC0;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B5AE9E;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-modal-pop {
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes gentlePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(197, 155, 39, 0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(197, 155, 39, 0); }
+        }
+        .timer-active-ring {
+            animation: gentlePulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sokaBlue-light selection:text-sokaBlue-dark">
+
+    <!-- 最上部の極細三色アクセントライン -->
+    <div class="w-full h-1 flex fixed top-0 left-0 z-50">
+        <div class="flex-1 bg-sokaBlue"></div>
+        <div class="flex-1 bg-sokaGold"></div>
+        <div class="flex-1 bg-sokaRed"></div>
+    </div>
+
+    <!-- ヘッダー -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-stone-200 sticky top-1 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-sokaBlue-light text-sokaBlue flex items-center justify-center shadow-inner border border-sokaBlue/10 flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="font-serif text-base sm:text-xl font-semibold tracking-wide text-ink leading-tight truncate">友人御祈念帳</h1>
+                    <p class="text-[10px] sm:text-[11px] text-inkLight tracking-wider hidden sm:block">一人ひとりの幸福を祈る記録</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                <!-- カテゴリー管理ボタン -->
+                <button type="button" onclick="openCategoryModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-inkLight hover:text-sokaBlue hover:bg-sokaBlue-light/70 transition-colors flex items-center gap-1 cursor-pointer" title="組織・分類管理">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                    </svg>
+                    <span class="hidden md:inline">組織・分類</span>
+                </button>
+                <!-- 一括追加ボタン -->
+                <button type="button" onclick="openBulkAddModal()" class="px-2.5 py-2 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-sokaBlue bg-sokaBlue-light/80 hover:bg-sokaBlue-light border border-sokaBlue/15 transition-colors flex items-center gap-1 cursor-pointer" title="一括追加">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span>一括追加</span>
+                </button>
+                <!-- 新規追加ボタン -->
+                <button type="button" onclick="openAddFriendModal()" class="bg-sokaBlue hover:bg-sokaBlue-dark text-white px-3 py-2 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-medium shadow-sm hover:shadow transition-all flex items-center gap-1 active:scale-95 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>友人を追加</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-6">
+
+        <!-- 🔔 まもなくの予定・リマインドセクション -->
+        <section id="remindersSection" class="hidden animate-fade-in">
+            <div class="bg-white rounded-2xl border border-sokaGold/30 shadow-sm overflow-hidden">
+                <div class="px-4 py-2.5 bg-sokaGold-light/60 border-b border-sokaGold/20 flex items-center justify-between">
+                    <h2 class="text-xs sm:text-sm font-semibold text-sokaGold-dark flex items-center gap-1.5">
+                        <span>🔔</span>
+                        <span>まもなくの予定・リマインド（14日以内・期限切れ）</span>
+                    </h2>
+                    <span id="reminderCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-sokaGold-dark border border-sokaGold/25">0件</span>
+                </div>
+                <div id="remindersList" class="p-3 flex gap-3 overflow-x-auto no-scrollbar">
+                    <!-- JSで動的生成 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 検索バー & 統計サマリー -->
+        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-inkLight absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" id="searchInput" placeholder="名前、役職、プロフィール、祈念内容で検索..."
+                    class="w-full pl-10 pr-9 py-2.5 bg-white border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue transition-all shadow-sm placeholder:text-stone-400">
+                <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-inkLight bg-white/80 px-4 py-2 rounded-xl border border-stone-200/80 self-start md:self-auto">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sokaBlue"></span>
+                    <span>登録: <strong id="statTotalFriends" class="text-ink font-semibold">0</strong>名</span>
+                </div>
+                <span class="text-stone-300">|</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sokaGold"></span>
+                    <span>祈念中: <strong id="statActivePrayers" class="text-ink font-semibold">0</strong>件</span>
+                </div>
+                <span class="text-stone-300">|</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sokaRed"></span>
+                    <span>感謝: <strong id="statFulfilledPrayers" class="text-ink font-semibold">0</strong>件</span>
+                </div>
+                <span class="text-stone-300 hidden sm:inline">|</span>
+                <div class="flex items-center gap-1.5 text-sokaBlue-dark bg-sokaBlue-light/70 px-2.5 py-0.5 rounded-full">
+                    <span>⏱</span>
+                    <span>合計: <strong id="statTotalTime" class="font-semibold">0秒</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5 text-sokaGold-dark bg-sokaGold-light px-2.5 py-0.5 rounded-full border border-sokaGold/25">
+                    <span>🙏</span>
+                    <span>合計題目: <strong id="statTotalDaimoku" class="font-semibold">0遍</strong></span>
+                </div>
+            </div>
+        </div>
+        <div class="text-right -mt-4">
+            <span class="text-[10px] text-stone-400">※1分＝50遍（南無妙法蓮華経）換算</span>
+        </div>
+
+        <!-- カテゴリータブ & 優先フィルター -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 flex-1 min-w-0" id="categoryTabs">
+                <!-- JSで動的生成 -->
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0 pb-1">
+                <button type="button" id="priorityOnlyBtn" onclick="togglePriorityOnly()"
+                    class="px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1 border bg-white text-inkLight border-stone-200 hover:bg-sokaGold-light/50 cursor-pointer">
+                    <span class="text-sokaGold">★</span>
+                    <span>優先のみ</span>
+                </button>
+                <button type="button" id="prioritySortBtn" onclick="togglePrioritySort()"
+                    class="px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1 border bg-sokaGold-light text-sokaGold-dark border-sokaGold/30 shadow-sm cursor-pointer"
+                    title="優先項目がある友人を上に表示">
+                    <span>↑</span>
+                    <span>優先順</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 友人一覧（カテゴリー別セクション） -->
+        <div id="friendsContainer" class="space-y-8 pb-20">
+            <!-- JSで動的生成 -->
+        </div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="py-6 text-center text-xs text-stone-400 border-t border-stone-200/60 mt-auto pb-24 sm:pb-6">
+        <p>データはすべてお使いの端末（ブラウザ）に自動保存されます</p>
+    </footer>
+
+    <!-- ==========================================
+         ⏱ フローティング計測中ミニバー
+    =========================================== -->
+    <div id="floatingTimerBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-lg animate-fade-in">
+        <div class="bg-ink text-white rounded-2xl shadow-2xl border border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+            <button type="button" onclick="openActiveTimerDetail()" class="flex-1 min-w-0 text-left flex items-center gap-3 group cursor-pointer">
+                <span class="relative flex h-3 w-3 flex-shrink-0">
+                    <span id="floatingPulseRing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sokaGold opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-sokaGold"></span>
+                </span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="floatingFriendName" class="font-serif font-semibold text-sm truncate group-hover:text-sokaGold-light transition-colors"></span>
+                        <span id="floatingElapsed" class="font-mono text-xs bg-white/15 px-2 py-0.5 rounded-md text-sokaGold-light flex-shrink-0">00:00:00</span>
+                        <span id="floatingDaimoku" class="text-[11px] font-medium bg-sokaGold/25 px-1.5 py-0.5 rounded-md text-sokaGold-light flex-shrink-0">+0遍</span>
+                    </div>
+                    <p id="floatingPrayerText" class="text-[11px] text-white/70 truncate mt-0.5"></p>
+                </div>
+            </button>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="floatingToggleBtn" onclick="toggleTimerFromFloatingBar()"
+                    class="px-2.5 py-1.5 rounded-xl bg-sokaGold hover:bg-sokaGold-dark text-white text-xs font-medium transition-colors cursor-pointer">
+                    ⏸ 停止
+                </button>
+                <button type="button" onclick="commitActiveTimer()"
+                    class="px-2.5 py-1.5 rounded-xl bg-sokaBlue hover:bg-sokaBlue-dark text-white text-xs font-medium transition-colors cursor-pointer" title="計測時間を保存して終了">
+                    💾 保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル1: 新しい友人の追加モーダル
+    =========================================== -->
+    <div id="addFriendModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col animate-modal-pop border border-stone-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-washi/60">
+                <h2 class="font-serif text-lg font-semibold text-ink">新しい友人を追加</h2>
+                <button type="button" onclick="closeAddFriendModal()" class="text-stone-400 hover:text-ink p-1 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form id="addFriendForm" onsubmit="handleAddFriend(event)" class="p-6 overflow-y-auto space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="newName" class="block text-xs font-medium text-inkLight mb-1">お名前 <span class="text-sokaRed">*</span></label>
+                        <input type="text" id="newName" required placeholder="例：山田 太郎" class="w-full px-3.5 py-2.5 bg-washi/50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue">
+                    </div>
+                    <div>
+                        <label for="newKana" class="block text-xs font-medium text-inkLight mb-1">ふりがな</label>
+                        <input type="text" id="newKana" placeholder="例：やまだ たろう" class="w-full px-3.5 py-2.5 bg-washi/50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="newCategory" class="block text-xs font-medium text-inkLight mb-1">所属組織・関係性 <span class="text-sokaRed">*</span></label>
+                        <div class="flex gap-1.5">
+                            <select id="newCategory" required class="flex-1 px-3 py-2.5 bg-washi/50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue">
+                                <!-- JSで動的生成 -->
+                            </select>
+                            <button type="button" onclick="openCategoryModal()" class="px-2.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-600 rounded-xl text-xs transition-colors cursor-pointer" title="新しいカテゴリーを追加">
+                                ＋
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="newRole" class="block text-xs font-medium text-inkLight mb-1">組織内役職（任意）</label>
+                        <input type="text" id="newRole" list="roleSuggestions" placeholder="例：学生部長、白ゆり長" class="w-full px-3.5 py-2.5 bg-washi/50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="newBirthday" class="block text-xs font-medium text-inkLight mb-1">誕生日・記念日（任意）</label>
+                    <input type="text" id="newBirthday" placeholder="例：5月3日" class="w-full px-3.5 py-2.5 bg-washi/50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue">
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label for="newProfileMemo" class="block text-xs font-medium text-inkLight">プロフィール・関係性メモ</label>
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1 text-[11px] text-inkLight cursor-pointer select-none">
+                                <input type="checkbox" id="newProfileAutoFormat" checked class="accent-[#2B5B84] rounded">
+                                <span>保存時に自動整理</span>
+                            </label>
+                            <button type="button" onclick="applyAutoFormatToTextarea('newProfileMemo')" class="text-[11px] font-medium text-sokaBlue hover:text-sokaBlue-dark bg-sokaBlue-light/70 hover:bg-sokaBlue-light px-2 py-0.5 rounded-lg border border-sokaBlue/15 transition-colors cursor-pointer">
+                                ✨ 箇条書きに自動整理
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="newProfileMemo" rows="3" placeholder="例：大学のゼミの後輩。明るい性格。趣味：音楽鑑賞／好きな食べ物：カレー" class="w-full px-3.5 py-2.5 bg-washi/50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue resize-y leading-relaxed"></textarea>
+                    <p class="text-[10px] text-stone-400">※「。」「；」「/」や改行で区切られた文章を自動で「・ 」の箇条書きに整えて保存します。</p>
+                </div>
+
+                <div class="p-3.5 bg-washi/70 rounded-xl border border-stone-200/80 space-y-3">
+                    <div>
+                        <label for="newFirstPrayer" class="block text-xs font-medium text-inkLight mb-1">最初に祈っていること（御祈念内容・任意）</label>
+                        <textarea id="newFirstPrayer" rows="2" placeholder="例：国家試験に合格し、希望の道に進めますように。" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sokaGold/30 focus:border-sokaGold resize-none"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="newFirstPrayerDate" class="block text-[11px] font-medium text-inkLight mb-1">期限・目標日（任意）</label>
+                            <input type="date" id="newFirstPrayerDate" class="w-full px-3 py-1.5 bg-white border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-sokaGold">
+                        </div>
+                        <div>
+                            <label for="newFirstPrayerLabel" class="block text-[11px] font-medium text-inkLight mb-1">予定ラベル（任意）</label>
+                            <input type="text" id="newFirstPrayerLabel" placeholder="例：一次試験、面談日" class="w-full px-3 py-1.5 bg-white border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-sokaGold">
+                        </div>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-medium text-sokaGold-dark bg-sokaGold-light/70 hover:bg-sokaGold-light border border-sokaGold/25 px-2.5 py-1 rounded-lg cursor-pointer select-none transition-colors">
+                        <input type="checkbox" id="newFirstPrayerPriority" class="accent-[#C59B27] rounded">
+                        <span>★ 優先にする</span>
+                    </label>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-stone-100">
+                    <button type="button" onclick="closeAddFriendModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-inkLight hover:bg-stone-100 transition-colors cursor-pointer">
+                        キャンセル
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-sokaBlue hover:bg-sokaBlue-dark text-white shadow-sm transition-colors cursor-pointer">
+                        保存して登録
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル2: 友人の詳細・プロフィール・御祈念編集画面
+    =========================================== -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-ink/40 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col animate-modal-pop border border-stone-100 overflow-hidden">
+
+            <!-- 詳細ヘッダー -->
+            <div class="px-5 sm:px-6 py-4 border-b border-stone-100 flex items-start justify-between bg-washi/60">
+                <div class="flex items-center gap-3.5">
+                    <div id="detailAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-serif font-semibold shadow-sm border border-black/5"></div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="detailNameDisplay" class="font-serif text-xl font-semibold text-ink"></h2>
+                            <span id="detailCategoryBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full"></span>
+                            <span id="detailRoleBadge" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sokaBlue-light text-sokaBlue-dark border border-sokaBlue/20"></span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <p id="detailKanaDisplay" class="text-xs text-inkLight"></p>
+                            <span id="detailTotalTimeBadge" class="text-[11px] font-medium text-sokaBlue-dark bg-sokaBlue-light px-2 py-0.5 rounded-full">⏱ 合計 0秒</span>
+                            <span id="detailTotalDaimokuBadge" class="text-[11px] font-medium text-sokaGold-dark bg-sokaGold-light px-2 py-0.5 rounded-full border border-sokaGold/20">🙏 0遍</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="text-stone-400 hover:text-ink p-1.5 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- 詳細コンテンツ -->
+            <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-7">
+
+                <!-- 整理されたプロフィール表示 -->
+                <section id="detailProfileSummarySection" class="hidden bg-washi/60 rounded-xl border border-stone-200/80 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold text-sokaBlue-dark flex items-center gap-1.5">
+                            <span class="w-1.5 h-3.5 bg-sokaBlue rounded-full"></span>
+                            プロフィール概要
+                        </h3>
+                        <span id="detailBirthdayDisplay" class="hidden text-[11px] text-inkLight bg-white px-2 py-0.5 rounded-full border border-stone-200/70"></span>
+                    </div>
+                    <ul id="detailProfileBulletsList" class="space-y-1 text-xs sm:text-sm text-ink/90 pl-1">
+                        <!-- JSで動的生成 -->
+                    </ul>
+                </section>
+
+                <!-- 御祈念リスト -->
+                <section class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-ink flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-sokaGold rounded-full"></span>
+                            祈っていること（御祈念内容・期限・ストップウォッチ）
+                        </h3>
+                        <span id="detailPrayerCount" class="text-xs text-inkLight">0件</span>
+                    </div>
+
+                    <!-- 新規御祈念の追加フォーム -->
+                    <form onsubmit="handleAddPrayer(event)" class="bg-washi/70 p-3.5 rounded-xl border border-stone-200/80 space-y-2.5">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <label for="newPrayerText" class="block text-[11px] font-medium text-inkLight">御祈念内容</label>
+                                <div class="flex items-center gap-2">
+                                    <label class="inline-flex items-center gap-1 text-[10px] text-inkLight cursor-pointer select-none">
+                                        <input type="checkbox" id="newPrayerAutoFormat" checked class="accent-[#C59B27] rounded">
+                                        <span>追加時に自動整理</span>
+                                    </label>
+                                    <button type="button" onclick="applyAutoFormatToTextarea('newPrayerText')" class="text-[10px] font-medium text-sokaGold-dark hover:text-sokaGold bg-sokaGold-light/80 hover:bg-sokaGold-light px-2 py-0.5 rounded-lg border border-sokaGold/25 transition-colors cursor-pointer">
+                                        ✨ 箇条書きに自動整理
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea id="newPrayerText" rows="3" required placeholder="例：国家試験に合格できますように。体調を崩さずに本番を迎えられますように／家族が笑顔で過ごせますように" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sokaGold/30 focus:border-sokaGold resize-y leading-relaxed"></textarea>
+                            <p class="text-[10px] text-stone-400">※「。」「；」「/」や改行で区切られた文章を自動で「・ 」の箇条書きに整えて保存します。</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="newPrayerTargetDate" class="block text-[10px] font-medium text-inkLight mb-0.5">期限・目標日（任意）</label>
+                                <input type="date" id="newPrayerTargetDate" class="w-full px-2.5 py-1.5 bg-white border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-sokaGold">
+                            </div>
+                            <div>
+                                <label for="newPrayerTargetLabel" class="block text-[10px] font-medium text-inkLight mb-0.5">予定ラベル（任意）</label>
+                                <input type="text" id="newPrayerTargetLabel" placeholder="例：一次試験、面談日" class="w-full px-2.5 py-1.5 bg-white border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-sokaGold">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="newPrayerStatus" class="text-xs px-2.5 py-1.5 bg-white border border-stone-200 rounded-lg focus:outline-none focus:border-sokaGold">
+                                    <option value="active">🙏 祈念中</option>
+                                    <option value="fulfilled">✨ 叶った・感謝</option>
+                                </select>
+                                <label class="inline-flex items-center gap-1 text-xs font-medium text-sokaGold-dark bg-sokaGold-light/70 hover:bg-sokaGold-light border border-sokaGold/25 px-2.5 py-1.5 rounded-lg cursor-pointer select-none transition-colors">
+                                    <input type="checkbox" id="newPrayerPriority" class="accent-[#C59B27] rounded">
+                                    <span>★ 優先にする</span>
+                                </label>
+                            </div>
+                            <button type="submit" class="px-3.5 py-1.5 bg-sokaGold hover:bg-sokaGold-dark text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                                御祈念を追加
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 御祈念項目一覧 -->
+                    <div id="detailPrayersList" class="space-y-3">
+                        <!-- JSで動的生成 -->
+                    </div>
+                </section>
+
+                <!-- 自由記述メモ -->
+                <section class="space-y-2.5 pt-2 border-t border-stone-100">
+                    <h3 class="text-sm font-semibold text-ink flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-sokaRed rounded-full"></span>
+                        近況・励ましメモ
+                    </h3>
+                    <textarea id="detailFreeMemo" rows="3" placeholder="最近の様子、次に会ったときに伝えたいこと、励ましの記録など..."
+                        class="w-full px-3.5 py-2.5 bg-washi/40 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaRed/20 focus:border-sokaRed resize-y"></textarea>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="saveDetailChanges()" class="text-xs font-medium text-sokaBlue hover:text-sokaBlue-dark bg-sokaBlue-light hover:bg-sokaBlue-light/80 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                            メモとプロフィールを保存
+                        </button>
+                    </div>
+                </section>
+
+                <!-- プロフィール編集 -->
+                <section class="pt-2 border-t border-stone-100">
+                    <details class="group">
+                        <summary class="flex items-center justify-between cursor-pointer list-none text-sm font-semibold text-ink py-1">
+                            <span class="flex items-center gap-2">
+                                <span class="w-1.5 h-4 bg-sokaBlue rounded-full"></span>
+                                プロフィール情報を編集
+                            </span>
+                            <svg class="w-4 h-4 text-inkLight transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </summary>
+                        <div class="mt-3 p-4 bg-washi/50 rounded-xl border border-stone-200/70 space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="editName" class="block text-[11px] font-medium text-inkLight mb-1">お名前</label>
+                                    <input type="text" id="editName" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:border-sokaBlue">
+                                </div>
+                                <div>
+                                    <label for="editKana" class="block text-[11px] font-medium text-inkLight mb-1">ふりがな</label>
+                                    <input type="text" id="editKana" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:border-sokaBlue">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="editCategory" class="block text-[11px] font-medium text-inkLight mb-1">所属組織・関係性</label>
+                                    <select id="editCategory" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:border-sokaBlue">
+                                        <!-- JSで動的生成 -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="editRole" class="block text-[11px] font-medium text-inkLight mb-1">組織内役職（任意）</label>
+                                    <input type="text" id="editRole" list="roleSuggestions" placeholder="例：学生部長、白ゆり長" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:border-sokaBlue">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="editBirthday" class="block text-[11px] font-medium text-inkLight mb-1">誕生日・記念日</label>
+                                <input type="text" id="editBirthday" placeholder="例：5月3日" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:border-sokaBlue">
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <label for="editProfileMemo" class="block text-[11px] font-medium text-inkLight">関係性・出会いのメモ（プロフィール）</label>
+                                    <div class="flex items-center gap-2">
+                                        <label class="inline-flex items-center gap-1 text-[10px] text-inkLight cursor-pointer select-none">
+                                            <input type="checkbox" id="editProfileAutoFormat" checked class="accent-[#2B5B84] rounded">
+                                            <span>保存時に自動整理</span>
+                                        </label>
+                                        <button type="button" onclick="applyAutoFormatToTextarea('editProfileMemo')" class="text-[10px] font-medium text-sokaBlue hover:text-sokaBlue-dark bg-white px-2 py-0.5 rounded-lg border border-sokaBlue/25 transition-colors cursor-pointer">
+                                            ✨ 箇条書きに自動整理
+                                        </button>
+                                    </div>
+                                </div>
+                                <textarea id="editProfileMemo" rows="3" placeholder="改行や「。」区切りで入力すると自動で箇条書きに整理されます" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:border-sokaBlue resize-y leading-relaxed"></textarea>
+                            </div>
+                            <div class="flex items-center justify-between pt-2">
+                                <button type="button" onclick="confirmDeleteFriend()" class="text-xs text-sokaRed hover:bg-sokaRed-light px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    この友人を削除
+                                </button>
+                                <button type="button" onclick="saveDetailChanges()" class="px-4 py-2 bg-sokaBlue hover:bg-sokaBlue-dark text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer">
+                                    変更を保存
+                                </button>
+                            </div>
+                        </div>
+                    </details>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル3: 一括追加モーダル
+    =========================================== -->
+    <div id="bulkAddModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col animate-modal-pop border border-stone-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-washi/60">
+                <div>
+                    <h2 class="font-serif text-lg font-semibold text-ink">友人の一括追加</h2>
+                    <p class="text-[11px] text-inkLight mt-0.5">1行に1人ずつ入力してまとめて登録できます</p>
+                </div>
+                <button type="button" onclick="closeBulkAddModal()" class="text-stone-400 hover:text-ink p-1 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div class="bg-sokaBlue-light/50 border border-sokaBlue/15 rounded-xl p-3.5 text-xs text-ink/85 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-sokaBlue-dark">入力形式（カンマ・タブ・連続スペース区切り）</span>
+                        <button type="button" onclick="insertBulkSample()" class="text-[11px] font-medium text-sokaBlue hover:text-sokaBlue-dark bg-white px-2.5 py-1 rounded-lg border border-sokaBlue/20 shadow-sm transition-colors cursor-pointer">
+                            例を入力して試す
+                        </button>
+                    </div>
+                    <p class="text-[11px] leading-relaxed text-inkLight">
+                        <code>名前, 組織名, 役職(任意), プロフィール(任意), 祈念内容, 期限日(YYYY-MM-DD)</code><br>
+                        ※ <code>名前, 組織名, 祈念内容</code> や名前だけの入力も自動で判別して登録できます。
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <label for="bulkDefaultCategory" class="text-xs font-medium text-inkLight whitespace-nowrap">未指定時のデフォルト組織:</label>
+                    <select id="bulkDefaultCategory" onchange="updateBulkPreview()" class="px-3 py-1.5 bg-washi/60 border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-sokaBlue">
+                        <!-- JSで動的生成 -->
+                    </select>
+                </div>
+
+                <div>
+                    <textarea id="bulkTextarea" rows="6" oninput="updateBulkPreview()"
+                        placeholder="山田太郎, 学生部, 国家試験合格, 2027-01-05&#10;佐藤花子, 同僚, 仕事の成功と健康&#10;鈴木一郎"
+                        class="w-full px-3.5 py-2.5 bg-washi/40 border border-stone-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue resize-y leading-relaxed"></textarea>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold text-inkLight">登録プレビュー</h3>
+                        <span id="bulkPreviewCount" class="text-xs font-medium text-sokaBlue">0名認識中</span>
+                    </div>
+                    <div id="bulkPreviewList" class="max-h-40 overflow-y-auto bg-washi/50 rounded-xl border border-stone-200/80 p-2.5 space-y-1.5">
+                        <p class="text-[11px] text-stone-400 text-center py-3">テキストを入力するとここにプレビューが表示されます</p>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2.5 border-t border-stone-100">
+                    <button type="button" onclick="closeBulkAddModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-inkLight hover:bg-stone-100 transition-colors cursor-pointer">
+                        キャンセル
+                    </button>
+                    <button type="button" id="bulkSubmitBtn" onclick="handleBulkAddSubmit()" disabled
+                        class="px-5 py-2.5 rounded-xl text-sm font-medium bg-sokaBlue hover:bg-sokaBlue-dark disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition-colors cursor-pointer">
+                        まとめて登録する
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         モーダル4: カテゴリー（組織・関係性）管理モーダル
+    =========================================== -->
+    <div id="categoryModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col animate-modal-pop border border-stone-100 overflow-hidden">
+            <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-washi/60">
+                <h2 class="font-serif text-base font-semibold text-ink">組織・カテゴリー管理</h2>
+                <button type="button" onclick="closeCategoryModal()" class="text-stone-400 hover:text-ink p-1 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <form onsubmit="handleAddCategory(event)" class="flex gap-2">
+                    <input type="text" id="newCategoryName" required placeholder="新しいカテゴリー名（例：壮年部）" class="flex-1 px-3 py-2 bg-washi/50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue">
+                    <button type="submit" class="px-4 py-2 bg-sokaBlue hover:bg-sokaBlue-dark text-white text-sm font-medium rounded-xl transition-colors whitespace-nowrap cursor-pointer">
+                        追加
+                    </button>
+                </form>
+                <div class="space-y-2" id="categoryManageList">
+                    <!-- JSで動的生成 -->
+                </div>
+                <p class="text-[11px] text-inkLight">※ カテゴリーを削除すると、所属していた友人は「その他」に自動的に移動します。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         カスタム確認ダイアログ
+    =========================================== -->
+    <div id="confirmDialog" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 animate-modal-pop border border-stone-100 space-y-4">
+            <h3 id="confirmTitle" class="font-serif text-base font-semibold text-ink">確認</h3>
+            <p id="confirmMessage" class="text-sm text-inkLight leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl text-sm font-medium text-inkLight hover:bg-stone-100 transition-colors cursor-pointer">
+                    キャンセル
+                </button>
+                <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-sokaRed hover:bg-sokaRed-dark text-white shadow-sm transition-colors cursor-pointer">
+                    削除する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[80] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div class="bg-ink text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+            <span id="toastIcon">✨</span>
+            <span id="toastMessage">保存しました</span>
+        </div>
+    </div>
+
+    <!-- よくある組織内役職の入力候補 -->
+    <datalist id="roleSuggestions">
+        <option value="学生部長">
+        <option value="副学生部長">
+        <option value="男子部長">
+        <option value="池田華陽会">
+        <option value="白ゆり長">
+        <option value="支部長">
+        <option value="副支部長">
+        <option value="地区部長">
+        <option value="地区女性部長">
+        <option value="副圏長">
+        <option value="圏長">
+        <option value="未活動">
+        <option value="友人・知人">
+    </datalist>
+
+    <!-- アプリケーションロジック -->
+    <script>
+        // --- 定数 ---
+        const STORAGE_KEY_CATEGORIES = 'yujin_gokinen_categories_v3';
+        const STORAGE_KEY_FRIENDS = 'yujin_gokinen_friends_v3';
+        const DAIMOKU_PER_MINUTE = 50;
+
+        const DEFAULT_CATEGORIES = [
+            { id: 'cat_gakuseibu', name: '学生部', color: 'blue' },
+            { id: 'cat_soka_elem', name: '創価小の児童', color: 'gold' },
+            { id: 'cat_colleague', name: '同僚', color: 'slate' },
+            { id: 'cat_shakubuku', name: '折伏してる友人', color: 'red' },
+            { id: 'cat_other', name: 'その他', color: 'stone' }
+        ];
+
+        const COLOR_STYLES = {
+            blue:  { bg: 'bg-sokaBlue-light', text: 'text-sokaBlue-dark', border: 'border-sokaBlue/20', dot: 'bg-sokaBlue' },
+            gold:  { bg: 'bg-sokaGold-light', text: 'text-sokaGold-dark', border: 'border-sokaGold/30', dot: 'bg-sokaGold' },
+            red:   { bg: 'bg-sokaRed-light',  text: 'text-sokaRed-dark',  border: 'border-sokaRed/20',  dot: 'bg-sokaRed' },
+            slate: { bg: 'bg-slate-100',      text: 'text-slate-700',     border: 'border-slate-200',   dot: 'bg-slate-500' },
+            stone: { bg: 'bg-stone-100',      text: 'text-stone-700',     border: 'border-stone-200',   dot: 'bg-stone-500' }
+        };
+
+        const COLOR_KEYS = ['blue', 'gold', 'red', 'slate', 'stone'];
+
+        // --- アプリ状態 ---
+        let categories = [];
+        let friends = [];
+        let activeTab = 'all';
+        let searchQuery = '';
+        let priorityOnly = false;
+        let prioritySortEnabled = true;
+        let currentDetailFriendId = null;
+        let editingPrayerId = null;
+        let confirmCallback = null;
+        let parsedBulkItems = [];
+        let toastTimerId = null;
+
+        // --- ⏱ ストップウォッチ状態 ---
+        let activeTimer = {
+            friendId: null,
+            prayerId: null,
+            isRunning: false,
+            accumulatedMs: 0,
+            startedAt: null
+        };
+        let timerIntervalId = null;
+
+        // --- 日付・IDユーティリティ ---
+        function generateId(prefix) {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function getTodayString() {
+            const d = new Date();
+            return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getRelativeDateISO(offsetDays) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + offsetDays);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDaysUntil(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return null;
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return null;
+            const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (isNaN(target.getTime())) return null;
+            target.setHours(0, 0, 0, 0);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return Math.round((target - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatDaysBadge(diffDays) {
+            if (diffDays === null) return null;
+            if (diffDays < 0) return { text: `${Math.abs(diffDays)}日超過`, cls: 'bg-sokaRed text-white' };
+            if (diffDays === 0) return { text: '今日！', cls: 'bg-sokaRed text-white animate-pulse' };
+            if (diffDays === 1) return { text: '明日', cls: 'bg-sokaGold text-white' };
+            if (diffDays <= 7) return { text: `あと${diffDays}日`, cls: 'bg-sokaGold-light text-sokaGold-dark border border-sokaGold/40' };
+            return { text: `あと${diffDays}日`, cls: 'bg-sokaBlue-light text-sokaBlue-dark border border-sokaBlue/25' };
+        }
+
+        function formatShortDate(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${Number(parts[1])}/${Number(parts[2])}`;
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getCategoryById(id) {
+            return categories.find(c => c.id === id) || categories.find(c => c.id === 'cat_other') || categories[0] || { id: 'cat_other', name: 'その他', color: 'stone' };
+        }
+
+        function getColorStyle(colorKey) {
+            return COLOR_STYLES[colorKey] || COLOR_STYLES.stone;
+        }
+
+        // --- 時間・題目数フォーマット ---
+        function formatClock(totalSeconds) {
+            const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }
+
+        function formatJapaneseDuration(totalSeconds) {
+            const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            if (h > 0) return m > 0 ? `${h}時間${m}分` : `${h}時間`;
+            if (m > 0) return sec > 0 ? `${m}分${sec}秒` : `${m}分`;
+            return `${sec}秒`;
+        }
+
+        function formatShortDuration(totalSeconds) {
+            const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            if (h > 0) return m > 0 ? `${h}時間${m}分` : `${h}時間`;
+            if (m > 0) return `${m}分`;
+            if (s > 0) return `${s}秒`;
+            return '';
+        }
+
+        function calcDaimoku(totalSeconds) {
+            const s = Math.max(0, Number(totalSeconds) || 0);
+            return Math.floor((s / 60) * DAIMOKU_PER_MINUTE);
+        }
+
+        function formatDaimoku(totalSeconds) {
+            return `${calcDaimoku(totalSeconds).toLocaleString()}遍`;
+        }
+
+        function getFriendTotalSeconds(friend) {
+            return (friend.prayers || []).reduce((sum, p) => sum + (Number(p.totalSeconds) || 0), 0);
+        }
+
+        function getFriendPriorityCount(friend) {
+            return (friend.prayers || []).filter(p => p.priority && p.status !== 'fulfilled').length;
+        }
+
+        // --- プロフィール自動整理（箇条書き変換） ---
+        function formatProfileToBullets(text) {
+            if (!text) return '';
+            const normalized = String(text).replace(/\r\n/g, '\n');
+            const rawParts = normalized.split(/(?:\n+|。+|；+|;|\s+\/\s+|／)/);
+            const cleaned = [];
+            rawParts.forEach(part => {
+                const item = part
+                    .trim()
+                    .replace(/^[\-\*•・―–ー\s]+/, '')
+                    .trim();
+                if (item) {
+                    cleaned.push(`・ ${item}`);
+                }
+            });
+            return cleaned.join('\n');
+        }
+
+        function applyAutoFormatToTextarea(textareaId) {
+            const el = document.getElementById(textareaId);
+            if (!el) return;
+            const raw = el.value;
+            if (!raw.trim()) {
+                showToast('整理するプロフィール内容を入力してください', '📝');
+                return;
+            }
+            el.value = formatProfileToBullets(raw);
+            showToast('箇条書きに自動整理しました', '✨');
+        }
+
+        // --- サンプルデータ ---
+        function createSampleFriends() {
+            return [
+                {
+                    id: 'f_sample_1',
+                    name: '佐藤 健太',
+                    kana: 'さとう けんた',
+                    categoryId: 'cat_gakuseibu',
+                    role: '学生部長',
+                    birthday: '5月3日',
+                    profileMemo: '・ 大学3年生\n・ ゼミと学生部の活動を両立して頑張っている',
+                    freeMemo: '試験が終わったらお祝いに食事へ誘う予定。',
+                    prayers: [
+                        {
+                            id: 'p_1',
+                            date: '2026/12/01',
+                            text: '資格試験の合格と、自信を持って就職活動に進めますように。',
+                            status: 'active',
+                            priority: true,
+                            targetDate: getRelativeDateISO(3),
+                            targetLabel: '一次試験',
+                            totalSeconds: 1845
+                        },
+                        {
+                            id: 'p_2',
+                            date: '2026/10/15',
+                            text: 'ゼミの研究発表が成功しますように。',
+                            status: 'fulfilled',
+                            priority: false,
+                            targetDate: '',
+                            targetLabel: '',
+                            totalSeconds: 3600
+                        }
+                    ]
+                },
+                {
+                    id: 'f_sample_2',
+                    name: '高橋 結衣',
+                    kana: 'たかはし ゆい',
+                    categoryId: 'cat_soka_elem',
+                    role: '',
+                    birthday: '8月12日',
+                    profileMemo: '・ 小学5年生\n・ 読書とピアノが大好きで、いつも笑顔が素敵',
+                    freeMemo: 'お母さんとも時々連絡を取り合っている。',
+                    prayers: [
+                        {
+                            id: 'p_3',
+                            date: '2026/12/10',
+                            text: 'ピアノの発表会で練習の成果を存分に発揮できますように。',
+                            status: 'active',
+                            priority: false,
+                            targetDate: getRelativeDateISO(1),
+                            targetLabel: 'ピアノ発表会',
+                            totalSeconds: 900
+                        }
+                    ]
+                },
+                {
+                    id: 'f_sample_3',
+                    name: '鈴木 美咲',
+                    kana: 'すずき みさき',
+                    categoryId: 'cat_colleague',
+                    role: '白ゆり長',
+                    birthday: '11月20日',
+                    profileMemo: '・ 同じ部署の先輩\n・ いつも周りをよく見てサポートしてくれる',
+                    freeMemo: '忙しい時期なので、温かい飲み物を差し入れしよう。',
+                    prayers: [
+                        {
+                            id: 'p_4',
+                            date: '2026/12/18',
+                            text: '大切なプレゼンが順調に進み、体調を崩さずに乗り越えられますように。',
+                            status: 'active',
+                            priority: true,
+                            targetDate: getRelativeDateISO(0),
+                            targetLabel: '重要プレゼン',
+                            totalSeconds: 600
+                        }
+                    ]
+                },
+                {
+                    id: 'f_sample_4',
+                    name: '田中 翔',
+                    kana: 'たなか しょう',
+                    categoryId: 'cat_shakubuku',
+                    role: '未活動',
+                    birthday: '2月14日',
+                    profileMemo: '・ 高校時代の同級生\n・ 最近、人生や将来について話す機会が増えた',
+                    freeMemo: '次は映画か食事に誘ってゆっくり話を聞く。',
+                    prayers: [
+                        {
+                            id: 'p_5',
+                            date: '2026/12/05',
+                            text: '仕事と家庭の悩みが良い方向に向かい、心が晴れますように。',
+                            status: 'active',
+                            priority: false,
+                            targetDate: getRelativeDateISO(8),
+                            targetLabel: 'ランチ対話',
+                            totalSeconds: 2700
+                        }
+                    ]
+                },
+                {
+                    id: 'f_sample_5',
+                    name: '伊藤 和子',
+                    kana: 'いとう かずこ',
+                    categoryId: 'cat_other',
+                    role: '副支部長',
+                    birthday: '4月2日',
+                    profileMemo: '・ 近所に住むお世話になっている方\n・ お花の手入れが上手',
+                    freeMemo: '年末に感謝の挨拶に伺う。',
+                    prayers: [
+                        {
+                            id: 'p_6',
+                            date: '2026/12/20',
+                            text: 'いつまでもご健康で、安穏な毎日を過ごせますように。',
+                            status: 'active',
+                            priority: false,
+                            targetDate: '',
+                            targetLabel: '',
+                            totalSeconds: 1200
+                        }
+                    ]
+                }
+            ];
+        }
+
+        // --- データ正規化（古いlocalStorageデータ互換性保護） ---
+        function normalizeCategory(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            return {
+                id: String(raw.id || generateId('cat')),
+                name: String(raw.name || '未分類'),
+                color: COLOR_STYLES[raw.color] ? raw.color : 'stone'
+            };
+        }
+
+        function normalizePrayer(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            const totalSec = Number(raw.totalSeconds !== undefined ? raw.totalSeconds : (raw.elapsedSeconds || 0));
+            return {
+                id: String(raw.id || generateId('p')),
+                date: String(raw.date || getTodayString()),
+                text: String(raw.text || ''),
+                status: raw.status === 'fulfilled' ? 'fulfilled' : 'active',
+                priority: Boolean(raw.priority !== undefined ? raw.priority : raw.isPriority),
+                targetDate: String(raw.targetDate || ''),
+                targetLabel: String(raw.targetLabel || ''),
+                totalSeconds: isNaN(totalSec) ? 0 : Math.max(0, totalSec)
+            };
+        }
+
+        function normalizeFriend(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            const prayers = Array.isArray(raw.prayers)
+                ? raw.prayers.map(normalizePrayer).filter(Boolean)
+                : [];
+            return {
+                id: String(raw.id || generateId('f')),
+                name: String(raw.name || '名前未設定'),
+                kana: String(raw.kana || ''),
+                categoryId: String(raw.categoryId || 'cat_other'),
+                role: String(raw.role || ''),
+                birthday: String(raw.birthday || ''),
+                profileMemo: String(raw.profileMemo || ''),
+                freeMemo: String(raw.freeMemo || ''),
+                prayers
+            };
+        }
+
+        // --- データ読み込み・保存 ---
+        function loadData() {
+            try {
+                const savedCats = localStorage.getItem(STORAGE_KEY_CATEGORIES);
+                if (savedCats) {
+                    const parsed = JSON.parse(savedCats);
+                    categories = Array.isArray(parsed) ? parsed.map(normalizeCategory).filter(Boolean) : [];
+                }
+                if (!categories || categories.length === 0) {
+                    categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+                    saveCategories();
+                } else if (!categories.some(c => c.id === 'cat_other')) {
+                    categories.push({ id: 'cat_other', name: 'その他', color: 'stone' });
+                    saveCategories();
+                }
+            } catch (e) {
+                console.error('カテゴリー読み込みエラー:', e);
+                categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            }
+
+            try {
+                const savedFriends = localStorage.getItem(STORAGE_KEY_FRIENDS);
+                if (savedFriends) {
+                    const parsed = JSON.parse(savedFriends);
+                    friends = Array.isArray(parsed) ? parsed.map(normalizeFriend).filter(Boolean) : createSampleFriends();
+                } else {
+                    friends = createSampleFriends();
+                    saveFriends();
+                }
+            } catch (e) {
+                console.error('友人データ読み込みエラー:', e);
+                friends = createSampleFriends();
+            }
+        }
+
+        function saveCategories() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+            } catch (e) {
+                console.error('カテゴリー保存エラー:', e);
+            }
+        }
+
+        function saveFriends() {
+            try {
+                localStorage.setItem(STORAGE_KEY_FRIENDS, JSON.stringify(friends));
+            } catch (e) {
+                console.error('友人データ保存エラー:', e);
+            }
+        }
+
+        // --- トースト通知 ---
+        function showToast(message, icon = '✨') {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            if (toastTimerId) clearTimeout(toastTimerId);
+            toastTimerId = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        // --- 全体レンダリング ---
+        function renderAll() {
+            renderReminders();
+            renderStats();
+            renderCategoryTabs();
+            renderFriendsList();
+            renderCategorySelectOptions();
+            renderFloatingTimerBar();
+        }
+
+        function renderCategorySelectOptions() {
+            const selectIds = ['newCategory', 'editCategory', 'bulkDefaultCategory'];
+            selectIds.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                const prevVal = select.value;
+                select.innerHTML = categories.map(cat =>
+                    `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
+                ).join('');
+                if (prevVal && categories.some(c => c.id === prevVal)) {
+                    select.value = prevVal;
+                } else if (categories.length > 0) {
+                    select.value = categories[0].id;
+                }
+            });
+        }
+
+        function renderReminders() {
+            const section = document.getElementById('remindersSection');
+            const list = document.getElementById('remindersList');
+            const badge = document.getElementById('reminderCountBadge');
+
+            const upcoming = [];
+            friends.forEach(friend => {
+                (friend.prayers || []).forEach(prayer => {
+                    if (prayer.status === 'fulfilled' || !prayer.targetDate) return;
+                    const diff = getDaysUntil(prayer.targetDate);
+                    if (diff !== null && diff <= 14) {
+                        upcoming.push({ friend, prayer, diff });
+                    }
+                });
+            });
+
+            upcoming.sort((a, b) => a.diff - b.diff);
+
+            if (upcoming.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            badge.textContent = `${upcoming.length}件`;
+
+            list.innerHTML = upcoming.map(({ friend, prayer, diff }) => {
+                const daysInfo = formatDaysBadge(diff);
+                const cat = getCategoryById(friend.categoryId);
+                return `
+                    <button type="button" onclick="openDetailModal('${escapeHtml(friend.id)}')"
+                        class="flex-shrink-0 w-60 sm:w-64 text-left bg-washi/70 hover:bg-sokaGold-light/40 border border-stone-200 hover:border-sokaGold/50 rounded-xl p-3 transition-all shadow-sm hover:shadow active:scale-[0.98] flex flex-col gap-1.5 cursor-pointer">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${daysInfo.cls}">${daysInfo.text}</span>
+                            <span class="text-[11px] font-medium text-inkLight">${escapeHtml(formatShortDate(prayer.targetDate))}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-serif font-semibold text-sm text-ink truncate">${escapeHtml(friend.name)}</span>
+                            <span class="text-[10px] text-stone-400 truncate">(${escapeHtml(cat.name)})</span>
+                        </div>
+                        <p class="text-xs text-ink/80 truncate">
+                            ${prayer.targetLabel ? `<span class="font-medium text-sokaBlue-dark">[${escapeHtml(prayer.targetLabel)}]</span> ` : ''}${escapeHtml(prayer.text)}
+                        </p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderStats() {
+            let activeCount = 0;
+            let fulfilledCount = 0;
+            let totalSecondsAll = 0;
+            friends.forEach(f => {
+                (f.prayers || []).forEach(p => {
+                    if (p.status === 'fulfilled') fulfilledCount++;
+                    else activeCount++;
+                    totalSecondsAll += Number(p.totalSeconds) || 0;
+                });
+            });
+            document.getElementById('statTotalFriends').textContent = friends.length;
+            document.getElementById('statActivePrayers').textContent = activeCount;
+            document.getElementById('statFulfilledPrayers').textContent = fulfilledCount;
+            document.getElementById('statTotalTime').textContent = formatJapaneseDuration(totalSecondsAll);
+            document.getElementById('statTotalDaimoku').textContent = formatDaimoku(totalSecondsAll);
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('categoryTabs');
+            const isAll = activeTab === 'all';
+            let html = `
+                <button type="button" onclick="setActiveTab('all')"
+                    class="flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 border cursor-pointer ${isAll ? 'bg-ink text-white border-ink shadow-sm' : 'bg-white text-inkLight border-stone-200 hover:bg-stone-50'}">
+                    <span>すべて</span>
+                    <span class="text-[11px] px-1.5 rounded-full ${isAll ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-600'}">${friends.length}</span>
+                </button>
+            `;
+
+            categories.forEach(cat => {
+                const count = friends.filter(f => f.categoryId === cat.id).length;
+                const isActive = activeTab === cat.id;
+                const style = getColorStyle(cat.color);
+                html += `
+                    <button type="button" onclick="setActiveTab('${escapeHtml(cat.id)}')"
+                        class="flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 border cursor-pointer ${isActive ? `${style.bg} ${style.text} ${style.border} shadow-sm ring-1 ring-current/20` : 'bg-white text-inkLight border-stone-200 hover:bg-stone-50'}">
+                        <span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span>
+                        <span>${escapeHtml(cat.name)}</span>
+                        <span class="text-[11px] px-1.5 rounded-full ${isActive ? 'bg-white/70 text-current' : 'bg-stone-100 text-stone-600'}">${count}</span>
+                    </button>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function setActiveTab(tabId) {
+            activeTab = tabId;
+            renderCategoryTabs();
+            renderFriendsList();
+        }
+
+        function togglePriorityOnly() {
+            priorityOnly = !priorityOnly;
+            const btn = document.getElementById('priorityOnlyBtn');
+            if (priorityOnly) {
+                btn.className = 'px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1 border bg-sokaGold text-white border-sokaGold shadow-sm cursor-pointer';
+                btn.querySelector('span').className = 'text-white';
+            } else {
+                btn.className = 'px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1 border bg-white text-inkLight border-stone-200 hover:bg-sokaGold-light/50 cursor-pointer';
+                btn.querySelector('span').className = 'text-sokaGold';
+            }
+            renderFriendsList();
+        }
+
+        function togglePrioritySort() {
+            prioritySortEnabled = !prioritySortEnabled;
+            const btn = document.getElementById('prioritySortBtn');
+            if (prioritySortEnabled) {
+                btn.className = 'px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1 border bg-sokaGold-light text-sokaGold-dark border-sokaGold/30 shadow-sm cursor-pointer';
+            } else {
+                btn.className = 'px-3 py-2 rounded-full text-xs sm:text-sm font-medium transition-all flex items-center gap-1 border bg-white text-inkLight border-stone-200 hover:bg-stone-50 cursor-pointer';
+            }
+            renderFriendsList();
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = '';
+            searchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderFriendsList();
+            searchInput.focus();
+        }
+
+        function renderFriendsList() {
+            const container = document.getElementById('friendsContainer');
+            const filteredFriends = friends.filter(f => {
+                if (priorityOnly && getFriendPriorityCount(f) === 0) return false;
+                if (!searchQuery) return true;
+                const catName = getCategoryById(f.categoryId).name.toLowerCase();
+                const inBasic = (f.name || '').toLowerCase().includes(searchQuery)
+                    || (f.kana || '').toLowerCase().includes(searchQuery)
+                    || (f.role || '').toLowerCase().includes(searchQuery)
+                    || (f.profileMemo || '').toLowerCase().includes(searchQuery)
+                    || (f.freeMemo || '').toLowerCase().includes(searchQuery)
+                    || catName.includes(searchQuery);
+                const inPrayers = (f.prayers || []).some(p =>
+                    (p.text || '').toLowerCase().includes(searchQuery) ||
+                    (p.targetLabel || '').toLowerCase().includes(searchQuery)
+                );
+                return inBasic || inPrayers;
+            });
+
+            if (filteredFriends.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 bg-white/60 rounded-2xl border border-dashed border-stone-300 animate-fade-in">
+                        <p class="text-sm text-inkLight">${priorityOnly ? '優先（★）の御祈念項目がある友人はいません' : (searchQuery ? '検索条件に一致する友人は見つかりませんでした' : 'まだ友人が登録されていません')}</p>
+                        ${!searchQuery && !priorityOnly ? `<button type="button" onclick="openAddFriendModal()" class="mt-4 px-4 py-2 bg-sokaBlue text-white text-xs font-medium rounded-xl hover:bg-sokaBlue-dark transition-colors cursor-pointer">最初の友人を追加する</button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            const targetCategories = activeTab === 'all' ? categories : categories.filter(c => c.id === activeTab);
+            let html = '';
+            targetCategories.forEach(cat => {
+                const catFriends = filteredFriends.filter(f => f.categoryId === cat.id);
+                if (catFriends.length === 0) return;
+
+                if (prioritySortEnabled) {
+                    catFriends.sort((a, b) => getFriendPriorityCount(b) - getFriendPriorityCount(a));
+                }
+
+                const style = getColorStyle(cat.color);
+                html += `
+                    <section class="space-y-3 animate-fade-in">
+                        <div class="flex items-center justify-between border-b border-stone-200/80 pb-2">
+                            <h2 class="font-serif text-base font-semibold text-ink flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full ${style.dot}"></span>
+                                <span>${escapeHtml(cat.name)}</span>
+                            </h2>
+                            <span class="text-xs text-inkLight font-medium">${catFriends.length}名</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            ${catFriends.map(f => renderFriendCard(f, cat, style)).join('')}
+                        </div>
+                    </section>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderFriendCard(friend, category, style) {
+            const prayers = friend.prayers || [];
+            const activePrayers = prayers.filter(p => p.status !== 'fulfilled');
+            const priorityActivePrayers = activePrayers.filter(p => p.priority);
+            const priorityCount = priorityActivePrayers.length;
+            const latestPrayer = priorityActivePrayers.length > 0
+                ? priorityActivePrayers[0]
+                : (activePrayers.length > 0 ? activePrayers[0] : (prayers[0] || null));
+            const initial = friend.name ? friend.name.trim().charAt(0) : '友';
+            const totalSec = getFriendTotalSeconds(friend);
+            const shortDur = formatShortDuration(totalSec);
+            const isTimerHere = activeTimer.friendId === friend.id && activeTimer.isRunning;
+
+            let nearestDiff = null;
+            let nearestDate = null;
+            let nearestLabel = '';
+            activePrayers.forEach(p => {
+                if (!p.targetDate) return;
+                const d = getDaysUntil(p.targetDate);
+                if (d === null) return;
+                if (nearestDiff === null || d < nearestDiff) {
+                    nearestDiff = d;
+                    nearestDate = p.targetDate;
+                    nearestLabel = p.targetLabel || '';
+                }
+            });
+            const nearestBadge = nearestDiff !== null ? formatDaysBadge(nearestDiff) : null;
+
+            return `
+                <article onclick="openDetailModal('${escapeHtml(friend.id)}')"
+                    class="group bg-white rounded-2xl p-4 border ${isTimerHere ? 'border-sokaGold timer-active-ring' : (priorityCount > 0 ? 'border-sokaGold/45 hover:border-sokaGold' : 'border-stone-200/90 hover:border-sokaBlue/40')} shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-3 active:scale-[0.99]">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl ${style.bg} ${style.text} border ${style.border} flex items-center justify-center font-serif font-semibold text-base flex-shrink-0 group-hover:scale-105 transition-transform">
+                            ${escapeHtml(initial)}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <h3 class="font-serif font-semibold text-ink text-base truncate group-hover:text-sokaBlue transition-colors">${escapeHtml(friend.name)}</h3>
+                                <div class="flex items-center gap-1 flex-shrink-0">
+                                    ${priorityCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sokaGold text-white shadow-sm">★ ${priorityCount}件</span>` : ''}
+                                    ${activePrayers.length > 0 ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-sokaGold-light text-sokaGold-dark border border-sokaGold/20">祈念中 ${activePrayers.length}</span>` : ''}
+                                </div>
+                            </div>
+                            ${friend.role ? `<div class="mt-1"><span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-sokaBlue-light text-sokaBlue-dark border border-sokaBlue/15">🏅 ${escapeHtml(friend.role)}</span></div>` : ''}
+                            ${friend.kana ? `<p class="text-[11px] text-inkLight truncate mt-0.5">${escapeHtml(friend.kana)}</p>` : ''}
+                        </div>
+                    </div>
+
+                    ${latestPrayer ? `
+                        <div class="text-xs text-ink/80 bg-washi/70 rounded-xl p-2.5 border border-stone-200/60 line-clamp-2 leading-relaxed">
+                            ${latestPrayer.priority && latestPrayer.status !== 'fulfilled' ? `<span class="text-sokaGold mr-0.5">★</span>` : ''}
+                            ${escapeHtml(latestPrayer.text)}
+                        </div>
+                    ` : `
+                        <div class="text-xs text-stone-400 italic bg-washi/40 rounded-xl p-2.5 border border-dashed border-stone-200">
+                            タップして御祈念内容を記録
+                        </div>
+                    `}
+
+                    <div class="flex items-center justify-between gap-2 pt-1 text-[11px] text-inkLight flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${shortDur ? `<span class="bg-sokaBlue-light/70 text-sokaBlue-dark px-2 py-0.5 rounded-full font-medium">⏱ ${shortDur}</span>` : ''}
+                            ${totalSec > 0 ? `<span class="bg-sokaGold-light text-sokaGold-dark px-2 py-0.5 rounded-full font-medium border border-sokaGold/20">🙏 ${formatDaimoku(totalSec)}</span>` : ''}
+                            ${isTimerHere ? `<span class="text-[10px] font-bold text-sokaGold-dark animate-pulse">● 計測中</span>` : ''}
+                        </div>
+                        ${nearestBadge ? `
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${nearestBadge.cls}">
+                                🗓 ${escapeHtml(formatShortDate(nearestDate))}${nearestLabel ? ` ${escapeHtml(nearestLabel)}` : ''} (${nearestBadge.text})
+                            </span>
+                        ` : ''}
+                    </div>
+                </article>
+            `;
+        }
+
+        // --- モーダル1: 新規友人追加 ---
+        function openAddFriendModal() {
+            renderCategorySelectOptions();
+            document.getElementById('addFriendModal').classList.remove('hidden');
+            setTimeout(() => {
+                const nameInput = document.getElementById('newName');
+                if (nameInput) nameInput.focus();
+            }, 50);
+        }
+
+        function closeAddFriendModal() {
+            document.getElementById('addFriendModal').classList.add('hidden');
+        }
+
+        function handleAddFriend(e) {
+            e.preventDefault();
+            const name = document.getElementById('newName').value.trim();
+            if (!name) return;
+
+            const roleEl = document.getElementById('newRole');
+            const profileEl = document.getElementById('newProfileMemo');
+            const autoFormatEl = document.getElementById('newProfileAutoFormat');
+            let profileMemo = profileEl ? profileEl.value.trim() : '';
+            if (profileMemo && autoFormatEl && autoFormatEl.checked) {
+                profileMemo = formatProfileToBullets(profileMemo);
+            }
+
+            const firstPrayerText = document.getElementById('newFirstPrayer').value.trim();
+            const firstPrayerDate = document.getElementById('newFirstPrayerDate').value;
+            const firstPrayerLabel = document.getElementById('newFirstPrayerLabel').value.trim();
+            const firstPrayerPriority = Boolean(document.getElementById('newFirstPrayerPriority').checked);
+
+            friends.unshift({
+                id: generateId('f'),
+                name,
+                kana: document.getElementById('newKana').value.trim(),
+                categoryId: document.getElementById('newCategory').value || 'cat_other',
+                role: roleEl ? roleEl.value.trim() : '',
+                birthday: document.getElementById('newBirthday').value.trim(),
+                profileMemo,
+                freeMemo: '',
+                prayers: firstPrayerText ? [{
+                    id: generateId('p'),
+                    date: getTodayString(),
+                    text: firstPrayerText,
+                    status: 'active',
+                    priority: firstPrayerPriority,
+                    targetDate: firstPrayerDate || '',
+                    targetLabel: firstPrayerLabel || '',
+                    totalSeconds: 0
+                }] : []
+            });
+
+            saveFriends();
+            document.getElementById('addFriendForm').reset();
+            if (autoFormatEl) autoFormatEl.checked = true;
+            closeAddFriendModal();
+            renderAll();
+            showToast(`${name}さんを登録しました`, '✨');
+        }
+
+        // --- モーダル2: 友人詳細・編集 ---
+        function openDetailModal(friendId) {
+            const friend = friends.find(f => f.id === friendId);
+            if (!friend) return;
+            currentDetailFriendId = friendId;
+            editingPrayerId = null;
+            renderCategorySelectOptions();
+            renderDetailModalContent(friend);
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+            currentDetailFriendId = null;
+            editingPrayerId = null;
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+            currentDetailFriendId = null;
+        }
+
+        function renderDetailModalContent(friend) {
+            const cat = getCategoryById(friend.categoryId);
+            const style = getColorStyle(cat.color);
+            const avatar = document.getElementById('detailAvatar');
+            avatar.className = `w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-serif font-semibold shadow-sm border ${style.bg} ${style.text} ${style.border}`;
+            avatar.textContent = friend.name ? friend.name.trim().charAt(0) : '友';
+
+            document.getElementById('detailNameDisplay').textContent = friend.name || '';
+            const catBadge = document.getElementById('detailCategoryBadge');
+            catBadge.textContent = cat.name;
+            catBadge.className = `text-[11px] font-medium px-2.5 py-0.5 rounded-full ${style.bg} ${style.text} border ${style.border}`;
+
+            const roleBadge = document.getElementById('detailRoleBadge');
+            if (friend.role && friend.role.trim()) {
+                roleBadge.textContent = `🏅 ${friend.role.trim()}`;
+                roleBadge.classList.remove('hidden');
+            } else {
+                roleBadge.classList.add('hidden');
+            }
+
+            document.getElementById('detailKanaDisplay').textContent = friend.kana || '';
+            const totalSec = getFriendTotalSeconds(friend);
+            document.getElementById('detailTotalTimeBadge').textContent = `⏱ 合計 ${formatJapaneseDuration(totalSec)}`;
+            document.getElementById('detailTotalDaimokuBadge').textContent = `🙏 ${formatDaimoku(totalSec)}`;
+
+            // 整理されたプロフィール概要の表示
+            const summarySec = document.getElementById('detailProfileSummarySection');
+            const bulletsList = document.getElementById('detailProfileBulletsList');
+            const birthdayDisplay = document.getElementById('detailBirthdayDisplay');
+            const formatted = formatProfileToBullets(friend.profileMemo || '');
+            const lines = formatted ? formatted.split('\n').map(l => l.replace(/^・\s*/, '').trim()).filter(Boolean) : [];
+            const hasBirthday = Boolean(friend.birthday && friend.birthday.trim());
+
+            if (lines.length > 0 || hasBirthday) {
+                summarySec.classList.remove('hidden');
+                if (hasBirthday) {
+                    birthdayDisplay.textContent = `🎂 ${friend.birthday.trim()}`;
+                    birthdayDisplay.classList.remove('hidden');
+                } else {
+                    birthdayDisplay.classList.add('hidden');
+                }
+                bulletsList.innerHTML = lines.map(line => `
+                    <li class="flex items-start gap-2">
+                        <span class="text-sokaBlue mt-0.5 flex-shrink-0">•</span>
+                        <span class="leading-relaxed">${escapeHtml(line)}</span>
+                    </li>
+                `).join('');
+            } else {
+                summarySec.classList.add('hidden');
+            }
+
+            // 編集フォームへ値をセット
+            document.getElementById('editName').value = friend.name || '';
+            document.getElementById('editKana').value = friend.kana || '';
+            document.getElementById('editCategory').value = friend.categoryId || 'cat_other';
+            document.getElementById('editRole').value = friend.role || '';
+            document.getElementById('editBirthday').value = friend.birthday || '';
+            document.getElementById('editProfileMemo').value = friend.profileMemo || '';
+            document.getElementById('detailFreeMemo').value = friend.freeMemo || '';
+
+            renderDetailPrayersList(friend);
+        }
+
+        function renderDetailPrayersList(friend) {
+            const list = document.getElementById('detailPrayersList');
+            const countEl = document.getElementById('detailPrayerCount');
+            const prayers = friend.prayers || [];
+            countEl.textContent = `${prayers.length}件`;
+
+            if (prayers.length === 0) {
+                list.innerHTML = `<p class="text-xs text-stone-400 text-center py-6 bg-washi/40 rounded-xl border border-dashed border-stone-200">まだ御祈念項目がありません。上のフォームから追加できます。</p>`;
+                return;
+            }
+
+            // 「優先かつ祈念中」→「通常の祈念中」→「叶った・感謝」
+            const sortedPrayers = [...prayers].sort((a, b) => {
+                const rank = (p) => {
+                    if (p.status === 'fulfilled') return 2;
+                    return p.priority ? 0 : 1;
+                };
+                return rank(a) - rank(b);
+            });
+
+            list.innerHTML = sortedPrayers.map(p => {
+                const isFulfilled = p.status === 'fulfilled';
+                const isPriority = Boolean(p.priority);
+                const isEditingHere = editingPrayerId === p.id;
+                const diff = (!isFulfilled && p.targetDate) ? getDaysUntil(p.targetDate) : null;
+                const daysInfo = diff !== null ? formatDaysBadge(diff) : null;
+                const totalSec = Number(p.totalSeconds) || 0;
+
+                const isActiveHere = activeTimer.prayerId === p.id;
+                const isRunningHere = isActiveHere && activeTimer.isRunning;
+                const currentElapsed = isActiveHere ? getActiveTimerElapsedSeconds() : 0;
+
+                const cardStateClass = isRunningHere
+                    ? 'bg-sokaGold-light/25 border-sokaGold timer-active-ring'
+                    : isFulfilled
+                        ? 'bg-sokaRed-light/40 border-sokaRed/20'
+                        : isPriority
+                            ? 'bg-sokaGold-light/30 border-sokaGold/40 border-l-4 border-l-sokaGold shadow-sm'
+                            : 'bg-white border-stone-200 shadow-sm';
+
+                return `
+                    <div class="p-3.5 rounded-xl border transition-all ${cardStateClass}">
+                        <div class="flex items-start justify-between gap-2 mb-2 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" onclick="togglePrayerPriority('${escapeHtml(p.id)}')"
+                                    class="text-base leading-none px-1.5 py-0.5 rounded-lg transition-all cursor-pointer ${isPriority ? 'text-sokaGold hover:bg-sokaGold-light' : 'text-stone-300 hover:text-sokaGold hover:bg-stone-100'}"
+                                    title="${isPriority ? '優先（★）を解除' : '優先（★）にする'}">
+                                    ${isPriority ? '★' : '☆'}
+                                </button>
+                                <span class="text-[11px] text-stone-400 font-medium">${escapeHtml(p.date)}</span>
+                                <button type="button" onclick="togglePrayerStatus('${escapeHtml(p.id)}')"
+                                    class="text-[11px] font-medium px-2 py-0.5 rounded-full transition-colors cursor-pointer ${isFulfilled ? 'bg-sokaRed-light text-sokaRed-dark hover:bg-sokaRed/20' : 'bg-sokaGold-light text-sokaGold-dark hover:bg-sokaGold/20'}">
+                                    ${isFulfilled ? '✨ 叶った・感謝' : '🙏 祈念中'}
+                                </button>
+                                ${daysInfo ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${daysInfo.cls}">🗓 ${escapeHtml(formatShortDate(p.targetDate))} (${daysInfo.text})</span>` : (p.targetDate ? `<span class="text-[10px] text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">🗓 ${escapeHtml(formatShortDate(p.targetDate))}</span>` : '')}
+                                ${p.targetLabel ? `<span class="text-[10px] font-medium text-sokaBlue-dark bg-sokaBlue-light px-2 py-0.5 rounded-full">${escapeHtml(p.targetLabel)}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <button type="button" onclick="toggleEditPrayer('${escapeHtml(p.id)}')" class="text-[11px] font-medium px-2 py-0.5 rounded-lg transition-colors cursor-pointer ${isEditingHere ? 'bg-sokaBlue text-white' : 'text-sokaBlue-dark bg-sokaBlue-light/70 hover:bg-sokaBlue-light'}" title="御祈念内容を編集・整理">
+                                    ${isEditingHere ? '閉じる' : '✏️ 編集'}
+                                </button>
+                                <button type="button" onclick="deletePrayer('${escapeHtml(p.id)}')" class="text-stone-300 hover:text-sokaRed p-0.5 rounded transition-colors cursor-pointer" title="この御祈念を削除">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        ${isEditingHere ? `
+                            <div class="mb-3 bg-washi/80 p-3 rounded-xl border border-sokaBlue/25 space-y-2">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <label for="editPrayerText_${escapeHtml(p.id)}" class="text-[11px] font-medium text-sokaBlue-dark">御祈念内容を編集</label>
+                                    <div class="flex items-center gap-2">
+                                        <label class="inline-flex items-center gap-1 text-[10px] text-inkLight cursor-pointer select-none">
+                                            <input type="checkbox" id="editPrayerAutoFormat_${escapeHtml(p.id)}" checked class="accent-[#2B5B84] rounded">
+                                            <span>保存時に自動整理</span>
+                                        </label>
+                                        <button type="button" onclick="applyAutoFormatToTextarea('editPrayerText_${escapeHtml(p.id)}')" class="text-[10px] font-medium text-sokaBlue hover:text-sokaBlue-dark bg-white px-2 py-0.5 rounded-lg border border-sokaBlue/25 transition-colors cursor-pointer">
+                                            ✨ 箇条書きに自動整理
+                                        </button>
+                                    </div>
+                                </div>
+                                <textarea id="editPrayerText_${escapeHtml(p.id)}" rows="3" class="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sokaBlue/20 focus:border-sokaBlue resize-y leading-relaxed">${escapeHtml(p.text)}</textarea>
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" onclick="cancelEditPrayer()" class="px-3 py-1 rounded-lg text-xs font-medium text-inkLight hover:bg-stone-200/70 transition-colors cursor-pointer">
+                                        キャンセル
+                                    </button>
+                                    <button type="button" onclick="saveEditedPrayer('${escapeHtml(p.id)}')" class="px-3 py-1 rounded-lg text-xs font-medium bg-sokaBlue hover:bg-sokaBlue-dark text-white shadow-sm transition-colors cursor-pointer">
+                                        変更を保存
+                                    </button>
+                                </div>
+                            </div>
+                        ` : `
+                            <p class="text-sm text-ink leading-relaxed whitespace-pre-line mb-3 ${isFulfilled ? 'opacity-80' : ''}">${escapeHtml(p.text)}</p>
+                        `}
+
+                        <!-- ストップウォッチ & 題目換算パネル -->
+                        <div class="bg-washi/80 rounded-xl p-2.5 border border-stone-200/70 space-y-2">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[11px] font-medium text-sokaBlue-dark bg-sokaBlue-light px-2 py-0.5 rounded-full">
+                                        累計 ${formatJapaneseDuration(totalSec)}
+                                    </span>
+                                    <span class="text-[11px] font-medium text-sokaGold-dark bg-sokaGold-light px-2 py-0.5 rounded-full border border-sokaGold/20">
+                                        🙏 ${formatDaimoku(totalSec)}
+                                    </span>
+                                </div>
+                                ${isActiveHere ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="timerDisplay_${escapeHtml(p.id)}" class="font-mono text-sm font-bold text-ink bg-white px-2 py-0.5 rounded-lg border border-sokaGold/40">${formatClock(currentElapsed)}</span>
+                                        <span id="timerDaimoku_${escapeHtml(p.id)}" class="text-[11px] font-bold text-sokaGold-dark">+${calcDaimoku(currentElapsed).toLocaleString()}遍</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" onclick="toggleTimerPlayPause('${escapeHtml(friend.id)}', '${escapeHtml(p.id)}')"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${isRunningHere ? 'bg-sokaGold text-white hover:bg-sokaGold-dark' : 'bg-sokaBlue text-white hover:bg-sokaBlue-dark'}">
+                                        ${isRunningHere ? '⏸ 一時停止' : (isActiveHere ? '▶ 再開' : '▶ 開始')}
+                                    </button>
+                                    ${isActiveHere ? `
+                                        <button type="button" onclick="commitActiveTimer()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-sokaRed hover:bg-sokaRed-dark text-white transition-colors cursor-pointer">
+                                            💾 時間を加算
+                                        </button>
+                                        <button type="button" onclick="resetActiveTimer('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg text-xs font-medium bg-stone-200 hover:bg-stone-300 text-ink transition-colors cursor-pointer">
+                                            🔄 リセット
+                                        </button>
+                                    ` : ''}
+                                </div>
+
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="quickAddTime('${escapeHtml(p.id)}', 300)" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-sokaBlue-light text-sokaBlue-dark border border-stone-200 transition-colors cursor-pointer">+5分</button>
+                                    <button type="button" onclick="quickAddTime('${escapeHtml(p.id)}', 600)" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-sokaBlue-light text-sokaBlue-dark border border-stone-200 transition-colors cursor-pointer">+10分</button>
+                                    <button type="button" onclick="quickAddTime('${escapeHtml(p.id)}', 1800)" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white hover:bg-sokaBlue-light text-sokaBlue-dark border border-stone-200 transition-colors cursor-pointer">+30分</button>
+                                </div>
+                            </div>
+
+                            <!-- 手動入力での時間加算 -->
+                            <details class="pt-1 border-t border-stone-200/60">
+                                <summary class="text-[11px] text-inkLight hover:text-sokaBlue cursor-pointer list-none flex items-center gap-1">
+                                    <span>＋ 分・秒を手動で入力して加算する</span>
+                                </summary>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <input type="number" id="manualMin_${escapeHtml(p.id)}" min="0" placeholder="分" class="w-16 px-2 py-1 bg-white border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-sokaBlue">
+                                    <span class="text-xs text-inkLight">分</span>
+                                    <input type="number" id="manualSec_${escapeHtml(p.id)}" min="0" max="59" placeholder="秒" class="w-16 px-2 py-1 bg-white border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-sokaBlue">
+                                    <span class="text-xs text-inkLight">秒</span>
+                                    <button type="button" onclick="applyManualTimeAdd('${escapeHtml(p.id)}')" class="px-3 py-1 bg-sokaBlue hover:bg-sokaBlue-dark text-white text-xs font-medium rounded-lg transition-colors cursor-pointer">
+                                        加算
+                                    </button>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAddPrayer(e) {
+            e.preventDefault();
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+
+            const textEl = document.getElementById('newPrayerText');
+            const autoFormatEl = document.getElementById('newPrayerAutoFormat');
+            const dateEl = document.getElementById('newPrayerTargetDate');
+            const labelEl = document.getElementById('newPrayerTargetLabel');
+            const priorityEl = document.getElementById('newPrayerPriority');
+            let text = textEl.value.trim();
+            if (!text) return;
+
+            if (autoFormatEl && autoFormatEl.checked) {
+                text = formatProfileToBullets(text);
+            }
+
+            if (!friend.prayers) friend.prayers = [];
+            friend.prayers.unshift({
+                id: generateId('p'),
+                date: getTodayString(),
+                text,
+                status: document.getElementById('newPrayerStatus').value,
+                priority: Boolean(priorityEl && priorityEl.checked),
+                targetDate: dateEl.value || '',
+                targetLabel: labelEl.value.trim(),
+                totalSeconds: 0
+            });
+
+            textEl.value = '';
+            dateEl.value = '';
+            labelEl.value = '';
+            if (priorityEl) priorityEl.checked = false;
+            saveFriends();
+            renderDetailModalContent(friend);
+            renderAll();
+            showToast('御祈念を追加しました', '🙏');
+        }
+
+        function toggleEditPrayer(prayerId) {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+            editingPrayerId = (editingPrayerId === prayerId) ? null : prayerId;
+            renderDetailPrayersList(friend);
+            if (editingPrayerId) {
+                setTimeout(() => {
+                    const el = document.getElementById(`editPrayerText_${prayerId}`);
+                    if (el) el.focus();
+                }, 30);
+            }
+        }
+
+        function cancelEditPrayer() {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            editingPrayerId = null;
+            if (friend) renderDetailPrayersList(friend);
+        }
+
+        function saveEditedPrayer(prayerId) {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+            const prayer = (friend.prayers || []).find(p => p.id === prayerId);
+            if (!prayer) return;
+
+            const textEl = document.getElementById(`editPrayerText_${prayerId}`);
+            const autoFormatEl = document.getElementById(`editPrayerAutoFormat_${prayerId}`);
+            if (!textEl) return;
+
+            let updatedText = textEl.value.trim();
+            if (!updatedText) {
+                showToast('御祈念内容を入力してください', '📝');
+                return;
+            }
+            if (autoFormatEl && autoFormatEl.checked) {
+                updatedText = formatProfileToBullets(updatedText);
+            }
+
+            prayer.text = updatedText;
+            editingPrayerId = null;
+            saveFriends();
+            renderDetailModalContent(friend);
+            renderAll();
+            showToast('御祈念内容を保存しました', '✨');
+        }
+
+        function togglePrayerPriority(prayerId) {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+            const prayer = (friend.prayers || []).find(p => p.id === prayerId);
+            if (!prayer) return;
+
+            prayer.priority = !prayer.priority;
+            saveFriends();
+            renderDetailModalContent(friend);
+            renderAll();
+            showToast(prayer.priority ? '優先（★）に設定しました' : '優先（★）を解除しました', prayer.priority ? '★' : '☆');
+        }
+
+        function togglePrayerStatus(prayerId) {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+            const prayer = (friend.prayers || []).find(p => p.id === prayerId);
+            if (!prayer) return;
+
+            prayer.status = prayer.status === 'fulfilled' ? 'active' : 'fulfilled';
+            saveFriends();
+            renderDetailModalContent(friend);
+            renderAll();
+            showToast(prayer.status === 'fulfilled' ? '「叶った・感謝」に変更しました' : '「祈念中」に戻しました', prayer.status === 'fulfilled' ? '✨' : '🙏');
+        }
+
+        function deletePrayer(prayerId) {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+            if (activeTimer.prayerId === prayerId) {
+                resetActiveTimer(prayerId);
+            }
+            friend.prayers = (friend.prayers || []).filter(p => p.id !== prayerId);
+            saveFriends();
+            renderDetailModalContent(friend);
+            renderAll();
+            showToast('御祈念項目を削除しました', '🗑️');
+        }
+
+        function saveDetailChanges() {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+
+            const newName = document.getElementById('editName').value.trim();
+            if (newName) friend.name = newName;
+            friend.kana = document.getElementById('editKana').value.trim();
+            friend.categoryId = document.getElementById('editCategory').value || 'cat_other';
+            friend.role = document.getElementById('editRole').value.trim();
+            friend.birthday = document.getElementById('editBirthday').value.trim();
+
+            let profileMemo = document.getElementById('editProfileMemo').value.trim();
+            const editAutoFormat = document.getElementById('editProfileAutoFormat');
+            if (profileMemo && editAutoFormat && editAutoFormat.checked) {
+                profileMemo = formatProfileToBullets(profileMemo);
+            }
+            friend.profileMemo = profileMemo;
+            friend.freeMemo = document.getElementById('detailFreeMemo').value;
+
+            saveFriends();
+            renderDetailModalContent(friend);
+            renderAll();
+            showToast('変更を保存しました');
+        }
+
+        function confirmDeleteFriend() {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+            openConfirmDialog(
+                '友人情報の削除',
+                `「${friend.name}」さんのプロフィールと御祈念記録をすべて削除しますか？この操作は取り消せません。`,
+                () => {
+                    if (activeTimer.friendId === currentDetailFriendId) {
+                        stopTimerLoop();
+                        activeTimer = { friendId: null, prayerId: null, isRunning: false, accumulatedMs: 0, startedAt: null };
+                    }
+                    friends = friends.filter(f => f.id !== currentDetailFriendId);
+                    saveFriends();
+                    closeDetailModal();
+                    renderAll();
+                    showToast('削除しました', '🗑️');
+                }
+            );
+        }
+
+        // --- ⏱ ストップウォッチ操作ロジック ---
+        function getActiveTimerElapsedSeconds() {
+            if (!activeTimer.prayerId) return 0;
+            const ms = activeTimer.accumulatedMs + (activeTimer.isRunning && activeTimer.startedAt ? (Date.now() - activeTimer.startedAt) : 0);
+            return Math.floor(ms / 1000);
+        }
+
+        function startTimerLoop() {
+            if (timerIntervalId) return;
+            timerIntervalId = setInterval(updateLiveTimerDisplays, 250);
+        }
+
+        function stopTimerLoop() {
+            if (timerIntervalId) {
+                clearInterval(timerIntervalId);
+                timerIntervalId = null;
+            }
+        }
+
+        function toggleTimerFromFloatingBar() {
+            if (!activeTimer.friendId || !activeTimer.prayerId) return;
+            toggleTimerPlayPause(activeTimer.friendId, activeTimer.prayerId);
+        }
+
+        function toggleTimerPlayPause(friendId, prayerId) {
+            if (activeTimer.prayerId && activeTimer.prayerId !== prayerId) {
+                if (activeTimer.isRunning && activeTimer.startedAt) {
+                    activeTimer.accumulatedMs += Date.now() - activeTimer.startedAt;
+                    activeTimer.isRunning = false;
+                    activeTimer.startedAt = null;
+                }
+                const prevElapsed = Math.floor(activeTimer.accumulatedMs / 1000);
+                if (prevElapsed > 0) {
+                    const prevFriend = friends.find(f => f.id === activeTimer.friendId);
+                    const prevPrayer = prevFriend ? (prevFriend.prayers || []).find(p => p.id === activeTimer.prayerId) : null;
+                    if (prevPrayer) {
+                        prevPrayer.totalSeconds = (Number(prevPrayer.totalSeconds) || 0) + prevElapsed;
+                        saveFriends();
+                        showToast(`前の項目の${formatJapaneseDuration(prevElapsed)}を保存しました`, '💾');
+                    }
+                }
+                activeTimer = { friendId, prayerId, isRunning: true, accumulatedMs: 0, startedAt: Date.now() };
+                startTimerLoop();
+                refreshTimerRelatedUI();
+                renderStats();
+                renderFriendsList();
+                return;
+            }
+
+            if (!activeTimer.prayerId) {
+                activeTimer = { friendId, prayerId, isRunning: true, accumulatedMs: 0, startedAt: Date.now() };
+                startTimerLoop();
+            } else if (activeTimer.isRunning) {
+                activeTimer.accumulatedMs += Date.now() - activeTimer.startedAt;
+                activeTimer.isRunning = false;
+                activeTimer.startedAt = null;
+                stopTimerLoop();
+            } else {
+                activeTimer.isRunning = true;
+                activeTimer.startedAt = Date.now();
+                startTimerLoop();
+            }
+            refreshTimerRelatedUI();
+            renderFriendsList();
+        }
+
+        function resetActiveTimer(prayerId) {
+            if (activeTimer.prayerId !== prayerId) return;
+            stopTimerLoop();
+            activeTimer = { friendId: null, prayerId: null, isRunning: false, accumulatedMs: 0, startedAt: null };
+            refreshTimerRelatedUI();
+            renderFriendsList();
+            showToast('タイマーをリセットしました', '🔄');
+        }
+
+        function commitActiveTimer() {
+            if (!activeTimer.prayerId) return;
+            if (activeTimer.isRunning && activeTimer.startedAt) {
+                activeTimer.accumulatedMs += Date.now() - activeTimer.startedAt;
+                activeTimer.isRunning = false;
+                activeTimer.startedAt = null;
+            }
+            const elapsedSec = Math.floor(activeTimer.accumulatedMs / 1000);
+            const friend = friends.find(f => f.id === activeTimer.friendId);
+            const prayer = friend ? (friend.prayers || []).find(p => p.id === activeTimer.prayerId) : null;
+
+            if (prayer && elapsedSec > 0) {
+                prayer.totalSeconds = (Number(prayer.totalSeconds) || 0) + elapsedSec;
+                saveFriends();
+                showToast(`${formatJapaneseDuration(elapsedSec)}を加算して保存しました`, '🙏');
+            } else if (elapsedSec === 0) {
+                showToast('1秒以上計測すると保存できます', '⏱');
+            }
+
+            stopTimerLoop();
+            activeTimer = { friendId: null, prayerId: null, isRunning: false, accumulatedMs: 0, startedAt: null };
+            renderAll();
+            if (currentDetailFriendId) {
+                const cur = friends.find(f => f.id === currentDetailFriendId);
+                if (cur) renderDetailModalContent(cur);
+            }
+        }
+
+        function quickAddTime(prayerId, addSeconds) {
+            const friend = friends.find(f => f.id === currentDetailFriendId);
+            if (!friend) return;
+            const prayer = (friend.prayers || []).find(p => p.id === prayerId);
+            if (!prayer) return;
+
+            prayer.totalSeconds = Math.max(0, (Number(prayer.totalSeconds) || 0) + addSeconds);
+            saveFriends();
+            renderDetailModalContent(friend);
+            renderAll();
+            showToast(`${formatJapaneseDuration(addSeconds)}を加算しました`, '⏱');
+        }
+
+        function applyManualTimeAdd(prayerId) {
+            const minInput = document.getElementById(`manualMin_${prayerId}`);
+            const secInput = document.getElementById(`manualSec_${prayerId}`);
+            if (!minInput || !secInput) return;
+            const mins = Math.max(0, parseInt(minInput.value || '0', 10) || 0);
+            const secs = Math.max(0, parseInt(secInput.value || '0', 10) || 0);
+            const totalAdd = mins * 60 + secs;
+            if (totalAdd <= 0) {
+                showToast('加算する分・秒を入力してください', '⏱');
+                return;
+            }
+            quickAddTime(prayerId, totalAdd);
+        }
+
+        function updateLiveTimerDisplays() {
+            if (!activeTimer.prayerId) return;
+            const elapsedSec = getActiveTimerElapsedSeconds();
+            const elapsedStr = formatClock(elapsedSec);
+            const daimokuStr = `+${calcDaimoku(elapsedSec).toLocaleString()}遍`;
+
+            const inModalEl = document.getElementById(`timerDisplay_${activeTimer.prayerId}`);
+            if (inModalEl) inModalEl.textContent = elapsedStr;
+            const inModalDaimokuEl = document.getElementById(`timerDaimoku_${activeTimer.prayerId}`);
+            if (inModalDaimokuEl) inModalDaimokuEl.textContent = daimokuStr;
+
+            const floatingEl = document.getElementById('floatingElapsed');
+            if (floatingEl) floatingEl.textContent = elapsedStr;
+            const floatingDaimokuEl = document.getElementById('floatingDaimoku');
+            if (floatingDaimokuEl) floatingDaimokuEl.textContent = daimokuStr;
+        }
+
+        function refreshTimerRelatedUI() {
+            if (currentDetailFriendId) {
+                const f = friends.find(x => x.id === currentDetailFriendId);
+                if (f) renderDetailPrayersList(f);
+            }
+            renderFloatingTimerBar();
+        }
+
+        function renderFloatingTimerBar() {
+            const bar = document.getElementById('floatingTimerBar');
+            if (!activeTimer.prayerId) {
+                bar.classList.add('hidden');
+                return;
+            }
+            const friend = friends.find(f => f.id === activeTimer.friendId);
+            const prayer = friend ? (friend.prayers || []).find(p => p.id === activeTimer.prayerId) : null;
+            if (!friend || !prayer) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            document.getElementById('floatingFriendName').textContent = friend.name;
+            document.getElementById('floatingPrayerText').textContent = prayer.text;
+            const elapsedSec = getActiveTimerElapsedSeconds();
+            document.getElementById('floatingElapsed').textContent = formatClock(elapsedSec);
+            document.getElementById('floatingDaimoku').textContent = `+${calcDaimoku(elapsedSec).toLocaleString()}遍`;
+            const toggleBtn = document.getElementById('floatingToggleBtn');
+            const pulseRing = document.getElementById('floatingPulseRing');
+            if (activeTimer.isRunning) {
+                toggleBtn.textContent = '⏸ 停止';
+                pulseRing.classList.remove('hidden');
+            } else {
+                toggleBtn.textContent = '▶ 再開';
+                pulseRing.classList.add('hidden');
+            }
+        }
+
+        function openActiveTimerDetail() {
+            if (activeTimer.friendId) {
+                openDetailModal(activeTimer.friendId);
+            }
+        }
+
+        // --- モーダル3: 一括追加 ---
+        function openBulkAddModal() {
+            renderCategorySelectOptions();
+            document.getElementById('bulkTextarea').value = '';
+            updateBulkPreview();
+            document.getElementById('bulkAddModal').classList.remove('hidden');
+        }
+
+        function closeBulkAddModal() {
+            document.getElementById('bulkAddModal').classList.add('hidden');
+        }
+
+        function insertBulkSample() {
+            const sampleText = [
+                `山田太郎, 学生部, 副学生部長, 大学4年生。読書好き, 国家試験合格, ${getRelativeDateISO(5)}`,
+                `佐藤花子, 同僚, 仕事の成功と健康`,
+                `鈴木一郎`
+            ].join('\n');
+            document.getElementById('bulkTextarea').value = sampleText;
+            updateBulkPreview();
+        }
+
+        function parseBulkText(rawText) {
+            const defaultCatId = document.getElementById('bulkDefaultCategory').value || 'cat_other';
+            const lines = rawText.split(/\r?\n/);
+            const results = [];
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                const cols = trimmed.split(/[,，\t]+|\s{2,}/).map(c => c.trim()).filter(Boolean);
+                if (cols.length === 0) return;
+
+                const name = cols[0];
+                let catId = defaultCatId;
+                let role = '';
+                let profileMemo = '';
+                let prayerText = '';
+                let targetDate = '';
+
+                const remaining = cols.slice(1);
+                if (remaining.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(remaining[remaining.length - 1])) {
+                    targetDate = remaining.pop();
+                }
+
+                if (remaining.length > 0) {
+                    const matchedCat = categories.find(c => c.name === remaining[0] || c.name.includes(remaining[0]));
+                    if (matchedCat) {
+                        catId = matchedCat.id;
+                        remaining.shift();
+                    }
+                }
+
+                if (remaining.length === 1) {
+                    prayerText = remaining[0];
+                } else if (remaining.length === 2) {
+                    role = remaining[0];
+                    prayerText = remaining[1];
+                } else if (remaining.length >= 3) {
+                    role = remaining[0];
+                    profileMemo = formatProfileToBullets(remaining[1]);
+                    prayerText = remaining.slice(2).join(' ');
+                }
+
+                results.push({ name, categoryId: catId, role, profileMemo, prayerText, targetDate });
+            });
+            return results;
+        }
+
+        function updateBulkPreview() {
+            const rawText = document.getElementById('bulkTextarea').value;
+            parsedBulkItems = parseBulkText(rawText);
+
+            const countEl = document.getElementById('bulkPreviewCount');
+            const listEl = document.getElementById('bulkPreviewList');
+            const submitBtn = document.getElementById('bulkSubmitBtn');
+
+            countEl.textContent = `${parsedBulkItems.length}名認識中`;
+            submitBtn.disabled = parsedBulkItems.length === 0;
+
+            if (parsedBulkItems.length === 0) {
+                listEl.innerHTML = `<p class="text-[11px] text-stone-400 text-center py-3">テキストを入力するとここにプレビューが表示されます</p>`;
+                return;
+            }
+
+            listEl.innerHTML = parsedBulkItems.map(item => {
+                const cat = getCategoryById(item.categoryId);
+                const style = getColorStyle(cat.color);
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-stone-200/70 text-xs flex-wrap">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-semibold text-ink truncate">${escapeHtml(item.name)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full ${style.bg} ${style.text} border ${style.border} flex-shrink-0">${escapeHtml(cat.name)}</span>
+                            ${item.role ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sokaBlue-light text-sokaBlue-dark border border-sokaBlue/15 flex-shrink-0">🏅 ${escapeHtml(item.role)}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] text-inkLight truncate">
+                            ${item.prayerText ? `<span class="truncate max-w-[140px]">🙏 ${escapeHtml(item.prayerText)}</span>` : ''}
+                            ${item.targetDate ? `<span class="text-sokaGold-dark font-medium flex-shrink-0">🗓 ${escapeHtml(formatShortDate(item.targetDate))}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleBulkAddSubmit() {
+            if (parsedBulkItems.length === 0) return;
+
+            const todayStr = getTodayString();
+            parsedBulkItems.forEach(item => {
+                friends.unshift({
+                    id: generateId('f'),
+                    name: item.name,
+                    kana: '',
+                    categoryId: item.categoryId,
+                    role: item.role || '',
+                    birthday: '',
+                    profileMemo: item.profileMemo || '',
+                    freeMemo: '',
+                    prayers: (item.prayerText || item.targetDate) ? [{
+                        id: generateId('p'),
+                        date: todayStr,
+                        text: item.prayerText || 'ご健康とご多幸を祈念',
+                        status: 'active',
+                        priority: false,
+                        targetDate: item.targetDate || '',
+                        targetLabel: '',
+                        totalSeconds: 0
+                    }] : []
+                });
+            });
+
+            saveFriends();
+            const count = parsedBulkItems.length;
+            closeBulkAddModal();
+            renderAll();
+            showToast(`${count}名の友人を一括登録しました`, '✨');
+        }
+
+        // --- モーダル4: カテゴリー管理 ---
+        function openCategoryModal() {
+            renderCategoryManageList();
+            document.getElementById('categoryModal').classList.remove('hidden');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.add('hidden');
+        }
+
+        function renderCategoryManageList() {
+            const list = document.getElementById('categoryManageList');
+            list.innerHTML = categories.map(cat => {
+                const style = getColorStyle(cat.color);
+                const count = friends.filter(f => f.categoryId === cat.id).length;
+                const isOther = cat.id === 'cat_other';
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 bg-washi/60 rounded-xl border border-stone-200/80">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full ${style.dot} flex-shrink-0"></span>
+                            <input type="text" value="${escapeHtml(cat.name)}"
+                                onchange="renameCategory('${escapeHtml(cat.id)}', this.value)"
+                                class="bg-transparent text-sm font-medium text-ink focus:bg-white focus:outline-none focus:ring-1 focus:ring-sokaBlue rounded px-1.5 py-0.5 flex-1 min-w-0">
+                            <span class="text-[11px] text-inkLight flex-shrink-0">${count}名</span>
+                        </div>
+                        ${!isOther ? `
+                            <button type="button" onclick="confirmDeleteCategory('${escapeHtml(cat.id)}')" class="text-stone-400 hover:text-sokaRed p-1 rounded-lg hover:bg-sokaRed-light/60 transition-colors cursor-pointer" title="カテゴリー削除">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        ` : `<span class="text-[10px] text-stone-400 px-1.5">固定</span>`}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAddCategory(e) {
+            e.preventDefault();
+            const input = document.getElementById('newCategoryName');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const color = COLOR_KEYS[categories.length % COLOR_KEYS.length];
+            const newCat = { id: generateId('cat'), name, color };
+            const otherIdx = categories.findIndex(c => c.id === 'cat_other');
+            if (otherIdx !== -1) categories.splice(otherIdx, 0, newCat);
+            else categories.push(newCat);
+
+            input.value = '';
+            saveCategories();
+            renderCategoryManageList();
+            renderAll();
+            showToast(`カテゴリー「${name}」を追加しました`);
+        }
+
+        function renameCategory(catId, newName) {
+            const trimmed = newName.trim();
+            if (!trimmed) return;
+            const cat = categories.find(c => c.id === catId);
+            if (!cat) return;
+            cat.name = trimmed;
+            saveCategories();
+            renderAll();
+            showToast('カテゴリー名を更新しました');
+        }
+
+        function confirmDeleteCategory(catId) {
+            const cat = categories.find(c => c.id === catId);
+            if (!cat) return;
+            openConfirmDialog(
+                'カテゴリーの削除',
+                `カテゴリー「${cat.name}」を削除しますか？所属している友人は「その他」に自動的に移動します。`,
+                () => {
+                    friends.forEach(f => {
+                        if (f.categoryId === catId) f.categoryId = 'cat_other';
+                    });
+                    categories = categories.filter(c => c.id !== catId);
+                    if (activeTab === catId) activeTab = 'all';
+                    saveCategories();
+                    saveFriends();
+                    renderCategoryManageList();
+                    renderAll();
+                    showToast('カテゴリーを削除しました', '🗑️');
+                }
+            );
+        }
+
+        // --- カスタム確認ダイアログ ---
+        function openConfirmDialog(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirmDialog').classList.remove('hidden');
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirmDialog').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        // --- 初期化 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value.trim().toLowerCase();
+                    if (clearBtn) clearBtn.classList.toggle('hidden', !searchQuery);
+                    renderFriendsList();
+                });
+            }
+
+            const confirmOkBtn = document.getElementById('confirmOkBtn');
+            if (confirmOkBtn) {
+                confirmOkBtn.addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                    closeConfirmDialog();
+                });
+            }
+
+            renderAll();
+        });
+    </script>
+</body>
+</html>
